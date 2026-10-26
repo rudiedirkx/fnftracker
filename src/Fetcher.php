@@ -205,6 +205,19 @@ class Fetcher {
 	}
 
 	protected function getRating(Node $doc) : ?int {
+		// 2026 redesign, no difference in voted or not
+		$ring = $doc->query('.f95rv-banner-ring');
+		$text = $doc->query('.f95rv-banner-count');
+		if ($ring && $text) {
+			$votes = (int) $text->textContent;
+			if ($votes < 2) {
+				return null;
+			}
+
+			$rating = (float) $ring['aria-label'];
+			return round(20 * $rating);
+		}
+
 		// Voting widget
 		$select = $doc->query('select[name="rating"][data-initial-rating][data-vote-content]');
 		if ($select) {
