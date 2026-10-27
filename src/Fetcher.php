@@ -236,7 +236,7 @@ class Fetcher {
 
 		// Having voted stars
 		$stars = $doc->query('.p-title-pageAction .bratr-rating[title]');
-		if (preg_match('#(\d+(?:\.\d+)?) star#', $stars->textContent, $match)) {
+		if ($stars && preg_match('#(\d+(?:\.\d+)?) star#', $stars->textContent, $match)) {
 			$rating = (float) $match[1];
 			return round(20 * $rating);
 		}
