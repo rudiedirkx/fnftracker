@@ -21,7 +21,7 @@ class Source extends Model {
 
 	static public function findForScraper(?string $id, ?string $f95_id) : ?self {
 		if ($id) {
-			return self::find($id);
+			return self::find((int) $id);
 		}
 
 		if (!$f95_id) {

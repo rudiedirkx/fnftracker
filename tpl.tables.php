@@ -1,3 +1,8 @@
+<?php
+
+/** @var rdx\f95\IndexContent $index */
+
+?>
 <!-- sources: <?= str_replace('-->', '', $index->sourcesSql) ?> -->
 
 <h2>Recent releases (<?= $index->getReleasesCountLabel() ?>)</h2>

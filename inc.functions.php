@@ -1,14 +1,9 @@
 <?php
 
-function aro_group( array $objects, string $property ) : array {
-	$groups = [];
-	foreach ($objects as $object) {
-		$groups[$object->$property][] = $object;
-	}
-	return $groups;
-}
-
-function get_url( $path, $query = array() ) {
+/**
+ * @param AssocArray $query
+ */
+function get_url( string $path, array $query = array() ) : string {
 	$query = $query ? '?' . http_build_query($query) : '';
 	$fragment = '';
 	if (count($x = explode('#', $path, 2)) > 1) {
@@ -19,22 +14,33 @@ function get_url( $path, $query = array() ) {
 	return $path . $query . $fragment;
 }
 
-function do_json( array $data ) {
+/**
+ * @param array<mixed> $data
+ */
+function do_json( array $data ) : never {
 	header('Content-type: application/json; charset=utf-8');
 	echo json_encode($data);
 	exit;
 }
 
-function do_redirect( $path, $query = array() ) {
+/**
+ * @param AssocArray $query
+ */
+function do_redirect( string $path, array $query = array() ) : never {
 	$url = get_url($path, $query);
 	header('Location: ' . $url);
+	exit;
 }
 
-function html_asset( $src ) {
+function html_asset( string $src ) : string {
 	$buster = '?_' . filemtime($src);
 	return $src . $buster;
 }
 
-function html( $text ) {
+function html( ?string $text ) : string {
 	return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8') ?: htmlspecialchars((string)$text, ENT_QUOTES, 'ISO-8859-1');
+}
+
+function db() : db_generic {
+	return $GLOBALS['db'];
 }

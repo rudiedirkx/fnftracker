@@ -45,5 +45,3 @@ foreach ( $cronjob->getSources() as [$source, $anyway] ) {
 }
 
 echo date('c') . "\n\n";
-
-echo "Skipped " . count($skipped) . " sources.\n";

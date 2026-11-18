@@ -3,6 +3,9 @@
 use rdx\f95\Cronjob;
 use rdx\f95\Source;
 
+/** @var array<int, array<int, int>> $releaseStatsGroups */
+/** @var array<int, array<int, int>> $sourceRatingsGroups */
+
 $prioSources = array_map(fn($arr) => array_sum($arr), $releaseStatsGroups);
 
 ?>

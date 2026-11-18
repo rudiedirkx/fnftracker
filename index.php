@@ -21,7 +21,7 @@ if ( isset($_POST['priorities']) ) {
 		Source::updateAll(['priority' => $priority], ['id' => $ids]);
 	}
 
-	return do_redirect('index');
+	do_redirect('index');
 }
 
 if ( isset($_POST['name'], $_POST['f95_id'], $_POST['developer'], $_POST['patreon'], $_POST['installed'], $_POST['finished'], $_POST['description']) ) {
@@ -44,20 +44,19 @@ if ( isset($_POST['name'], $_POST['f95_id'], $_POST['developer'], $_POST['patreo
 		$source->update($data);
 	}
 	else {
-		$id = Source::insert($data + [
+		$source = Source::create($data + [
 			'created_on' => time(),
 			'priority' => max(array_keys(Source::PRIORITIES)),
 		]);
-		$source = Source::find($id);
 		try {
 			$source->sync(2);
 		}
 		catch (TransferException $ex) {}
 	}
 
-	setcookie('hilite_source', $source->id);
+	setcookie('hilite_source', (string) $source->id);
 
-	return do_redirect('index');
+	do_redirect('index');
 }
 
 if ( isset($_POST['edit_release']) ) {
@@ -96,11 +95,12 @@ if ( isset($_GET['edit'], $_POST['char_name'], $_POST['char_role'], $_FILES['cha
 	$id = null;
 	$hash = 'characters-form-add';
 	if (strlen(trim($_POST['char_name']))) {
-		$id = Character::insert([
+		Character::insert([
 			'source_id' => $source->id,
 			'name' => $_POST['char_name'],
 			'role' => $_POST['char_role'],
 		]);
+		$id = db()->insert_id();
 		$hash = 'characters-id-' . $id;
 	}
 
@@ -131,20 +131,20 @@ if ( isset($_GET['edit'], $_POST['char_name'], $_POST['char_role'], $_FILES['cha
 		}
 	}
 
-	return do_redirect("index#$hash", ['edit' => $source->id]);
+	do_redirect("index#$hash", ['edit' => $source->id]);
 }
 
 if ( isset($_GET['sync']) ) {
 	$source = Source::find($_GET['sync']);
 	$source->sync();
 
-	setcookie('hilite_source', $source->id);
+	setcookie('hilite_source', (string) $source->id);
 
-	return do_redirect('index');
+	do_redirect('index');
 }
 
 $hilite = $_COOKIE['hilite_source'] ?? 0;
-if ($hilite) setcookie('hilite_source', 0, 1);
+if ($hilite) setcookie('hilite_source', '', 1);
 
 $index = IndexContent::fromSearch(trim($_GET['search'] ?? ''));
 $index->hiliteSource = $hilite;
@@ -157,7 +157,7 @@ $index->setTotals(
 if ( ($_SERVER['HTTP_ACCEPT'] ?? '') == 'html/partial' ) {
 	header('Cache-Control: no-store, no-cache, must-revalidate');
 	include 'tpl.tables.php';
-	echo "<!--\n" . trim(print_r($db->queries, true)) . "\n-->\n";
+	echo "<!--\n" . trim(print_r(db()->queries, true)) . "\n-->\n";
 	exit;
 }
 
@@ -165,7 +165,7 @@ include 'tpl.header.php';
 
 $patreons = array_values(Source::fields('patreon', 'patreon IS NOT NULL ORDER BY patreon'));
 
-$releaseStats = Source::query("
+$releaseStats = db()->fetch("
 	select priority, num_releases, count(1) num
 	from (
 		select s.id source_id, s.priority, count(r.id) num_releases
@@ -176,21 +176,21 @@ $releaseStats = Source::query("
 	group by priority, num_releases
 ");
 // print_r($releaseStats);
-$releaseStatsGroups = array_reduce($releaseStats, function(array $grid, Source $source) {
+$releaseStatsGroups = array_reduce($releaseStats, function(array $grid, stdClass $source) {
 	$grid[$source->priority][$source->num_releases] = $source->num;
 	return $grid;
 }, []);
 // print_r($releaseStatsGroups);
 
-$sourceRatings = $db->fetch("
+$sourceRatings = db()->fetch("
 	select priority, round((cast(f95_rating as float)) / 10) rating, count(1) num_sources
 	from sources
 	where f95_rating is not null
 	group by priority, rating
 	order by rating desc, priority desc
-")->all();
+");
 // print_r($sourceRatings);
-$sourceRatingsGroups = array_reduce($sourceRatings, function(array $grid, $source) {
+$sourceRatingsGroups = array_reduce($sourceRatings, function(array $grid, stdClass $source) {
 	$grid[$source->priority][(int) $source->rating] = $source->num_sources;
 	return $grid;
 }, []);

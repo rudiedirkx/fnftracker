@@ -122,7 +122,7 @@ class Fetcher {
 
 		$previous = $this->source->last_release;
 		if (!$previous || $this->significantlyDifferent($previous)) {
-			return Release::insert([
+			Release::insert([
 				'source_id' => $this->source->id,
 				'release_date' => $this->release,
 				'thread_date' => $this->thread,
@@ -133,6 +133,7 @@ class Fetcher {
 				'last_fetch_on' => time(),
 				'f95_rating' => $this->rating,
 			]);
+			return Release::$_db->insert_id();
 		}
 
 		$previous->update([
@@ -151,7 +152,8 @@ class Fetcher {
 				'created_on' => time(),
 				'priority' => max(array_keys(Source::PRIORITIES)),
 			];
-			$this->source->id = Source::insert($data);
+			Source::insert($data);
+			$this->source->id = Source::$_db->insert_id();
 		}
 	}
 
@@ -315,10 +317,10 @@ class Fetcher {
 	}
 
 	protected function getDeveloper(Node $doc, string $text) : ?string {
-		$clean = function($name) {
+		$clean = function(string $name) {
 			return explode(' - ', trim(preg_replace('#\s+f95zone$#i', '', trim($name, '- '))))[0];
 		};
-		$trim = function($name) {
+		$trim = function(string $name) {
 			return trim(preg_replace('# (interactive|games|studios?|productions?)$#i', '', trim($name, '!?: ')));
 		};
 
@@ -379,7 +381,9 @@ class Fetcher {
 
 		$datePattern = '(\d\d?)/(\d\d?)/(\d\d\d\d)';
 		if (preg_match("#\s$textPpattern *: *$datePattern#", $text, $match)) {
-			return $this->formatDate("{$match[3]}-{$match[2]}-{$match[1]}") ?? $this->formatDate("{$match[3]}-{$match[1]}-{$match[2]}");
+			$fromDmy = sprintf('%s-%s-%s', $match[3], $match[2], $match[1]);
+			$fromMdy = sprintf('%s-%s-%s', $match[3], $match[1], $match[2]);
+			return $this->formatDate($fromDmy) ?? $this->formatDate($fromMdy);
 		}
 
 		return null;

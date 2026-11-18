@@ -12,7 +12,7 @@ class Cronjob {
 	protected array $checking;
 
 	public function __construct() {
-		$this->priomap = array_filter(array_map(function($days) {
+		$this->priomap = array_filter(array_map(function(?int $days) {
 			return $days ? date('Y-m-d', strtotime('+5 hours', strtotime("-$days days"))) : null;
 		}, Source::PRIORITIES));
 	}
@@ -29,6 +29,10 @@ class Cronjob {
 
 		$anyway = CRON_DO_ANYWAY * 100;
 		foreach ( $sources as $source ) {
+			if ( !isset($this->checking[$source->priority]) ) {
+				continue;
+			}
+
 			if ( date('Y-m-d', $source->last_release->last_fetch_on ?? 1) <= $this->priomap[$source->priority] ) {
 				$this->checking[$source->priority][0]++;
 				yield [$source, false];
