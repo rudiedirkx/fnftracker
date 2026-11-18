@@ -260,36 +260,44 @@ $edit = Source::find($_GET['edit'] ?? 0);
 		<fieldset>
 			<legend>Characters (<?= count($edit->characters) ?>)</legend>
 
-			<table class="characters">
-				<thead>
-					<tr>
-						<th></th>
-						<th>Name</th>
-						<th>Role</th>
-						<th>Delete?</th>
-					</tr>
-				</thead>
-				<tbody>
-					<? foreach ($edit->characters as $char): ?>
-						<tr
-							id="characters-id-<?= $char->id ?>"
-							class="<?= $char->public_path ? '' : 'no-picture' ?> <?= substr($char->name, 0, 1) == '?' ? 'no-name' : '' ?>"
-						>
-							<td>
-								<? if ($char->public_path): ?>
-									<img src="<?= html($char->public_path) ?>" class="char" />
-								<? endif ?>
-							</td>
-							<td><input class="text" name="char[<?= $char->id ?>][name]" value="<?= html($char->name) ?>" /></td>
-							<td><input class="text" name="char[<?= $char->id ?>][role]" value="<?= html($char->role) ?>" /></td>
-							<td>
-								<input type="checkbox" name="char_delete[]" value="<?= $char->id ?>" />
-								<button type="button" class="reupload-character" data-name="<?= html($char->name) ?>" data-role="<?= html($char->role) ?>" style="float: right">⇩</button>
-							</td>
+			<div class="characters-wrapper">
+				<table class="characters">
+					<thead>
+						<tr>
+							<th></th>
+							<th>Name</th>
+							<th>Role</th>
+							<th>Delete?</th>
 						</tr>
-					<? endforeach ?>
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						<? foreach ($edit->characters as $char): ?>
+							<tr
+								id="characters-id-<?= $char->id ?>"
+								class="<?= $char->public_path ? '' : 'no-picture' ?> <?= substr($char->name, 0, 1) == '?' ? 'no-name' : '' ?>"
+							>
+								<td>
+									<? if ($char->public_path): ?>
+										<img src="<?= html($char->public_path) ?>" class="char" />
+									<? endif ?>
+								</td>
+								<td><input class="text" name="char[<?= $char->id ?>][name]" value="<?= html($char->name) ?>" /></td>
+								<td><input class="text" name="char[<?= $char->id ?>][role]" value="<?= html($char->role) ?>" /></td>
+								<td>
+									<input type="checkbox" name="char_delete[]" value="<?= $char->id ?>" />
+									<button type="button" class="reupload-character" data-name="<?= html($char->name) ?>" data-role="<?= html($char->role) ?>" style="float: right">⇩</button>
+								</td>
+							</tr>
+						<? endforeach ?>
+					</tbody>
+				</table>
+				<? if (count($edit->characters) > 10): ?>
+					<div class="characters-scroll">
+						<a href data-block="start" hidden>&#11014;&#65039;</a>
+						<a href data-block="end" hidden>&#11015;&#65039;</a>
+					</div>
+				<? endif ?>
+			</div>
 
 			<br>
 

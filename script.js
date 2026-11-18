@@ -142,6 +142,27 @@ if (tblChars) tblChars.addEventListener('click', eventIf('button.reupload-charac
 	nameEl.focus();
 }));
 
+const charsScroll = document.querySelector('.characters-scroll');
+if (charsScroll) {
+	charsScroll.addEventListener('click', eventIf('a[data-block]', function(e) {
+		e.preventDefault();
+		tblChars.scrollIntoView({block: this.dataset.block});
+	}));
+
+	const toTop = charsScroll.querySelector('[data-block="start"]');
+	const toBottom = charsScroll.querySelector('[data-block="end"]');
+	const head = tblChars.tHead;
+	const lastRow = tblChars.tBodies[0].lastElementChild;
+	const observer = new IntersectionObserver(entries => {
+		for (const entry of entries) {
+			const link = entry.target == head ? toTop : toBottom;
+			link.hidden = entry.isIntersecting;
+		}
+	});
+	observer.observe(head);
+	observer.observe(lastRow);
+}
+
 const cf = document.querySelector('input[name="char_file"]');
 if (cf) {
 	const ci = document.querySelector('#char_image');

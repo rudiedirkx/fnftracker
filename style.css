@@ -146,6 +146,29 @@ tr.empty td {
 	border: 0;
 	background-color: transparent;
 }
+.characters-wrapper {
+	display: flex;
+}
+table.characters {
+	scroll-margin: 7rem 0;
+}
+.characters-scroll {
+	display: flex;
+	flex-direction: column;
+	padding-left: 0.5em;
+}
+.characters-scroll a {
+	position: sticky;
+	top: 1em;
+	font-size: 1.8em;
+	line-height: 1;
+	text-decoration: none;
+}
+.characters-scroll a[data-block="end"] {
+	top: auto;
+	bottom: 1em;
+	margin-top: auto;
+}
 .droppable {
 	background: #eee;
 }
