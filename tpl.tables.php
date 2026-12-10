@@ -40,7 +40,8 @@
 						<a class="search-icon" href>&#128270;</a>
 						<a class="edit-icon" href="?edit=<?= $fetch->source_id ?>">&#9998;</a>
 						<? if ($fetch->f95_rating || $fetch->source->f95_rating): ?>
-							<span class="rating">&#9733;<?= round(($fetch->f95_rating ?? $fetch->source->f95_rating)/10) ?></span>
+							<? $rating = $fetch->f95_rating ?? $fetch->source->f95_rating ?>
+							<span class="rating <?= $fetch->f95_rating === null ? 'implicit' : '' ?>" title="&#9733;<?= number_format($rating / 10, 1) ?>">&#9733;<?= round($rating/10) ?></span>
 						<? endif ?>
 						<?if ($fetch->source->developer): ?>
 							<span class="developer" title="Patreon: <?= html($fetch->source->pretty_patreon ?: '?') ?>"><?= html($fetch->source->pretty_developer) ?></span>
@@ -149,7 +150,7 @@
 						<a class="search-icon" href>&#128270;</a>
 						<a class="edit-icon" href="?edit=<?= $source->id ?>">&#9998;</a>
 						<? if ($source->f95_rating): ?>
-							<span class="rating">&#9733;<?= round($source->f95_rating/10) ?></span>
+							<span class="rating" title="&#9733;<?= number_format($source->f95_rating / 10, 1) ?>">&#9733;<?= round($source->f95_rating/10) ?></span>
 						<? endif ?>
 						<?if ($source->developer): ?>
 							<span class="developer" title="Patreon: <?= html($source->pretty_patreon ?: '?') ?>"><?= html($source->pretty_developer) ?></span>

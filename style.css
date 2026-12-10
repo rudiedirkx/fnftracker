@@ -250,6 +250,9 @@ td.title {
 	font-weight: bold;
 	font-size: 0.9rem;
 }
+.rating.implicit {
+	color: grey;
+}
 .prefixes {
 	font-weight: bold;
 	color: royalblue
