@@ -71,11 +71,15 @@
 					</td>
 					<td
 						nowrap
-						tabindex="0"
+						<?= $index->editing ? '' : 'tabindex="0"' ?>
 						class="version <?= $fetch->source->installed_real === $fetch->version ? 'installed-version' : '' ?>"
 						title="<?= html($fetch->version) ?>"
 					>
-						<span><?= html($fetch->cleaned_version) ?></span>
+						<?php if ($index->editing): ?>
+							<input class="editing-release" data-name="version" data-fetch="<?= $fetch->id ?>" value="<?= html($fetch->version) ?>">
+						<?php else: ?>
+							<span><?= html($fetch->cleaned_version) ?></span>
+						<?php endif ?>
 					</td>
 					<? if ($index->deleting): ?>
 						<td><a href data-body="delete_release=<?= $fetch->id ?>" class="delete">x</a></td>

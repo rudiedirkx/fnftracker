@@ -66,6 +66,11 @@ if ( isset($_POST['edit_release']) ) {
 			'release_date' => trim($_POST['release_date']),
 		]);
 	}
+	elseif (!empty($_POST['version'])) {
+		$release->update([
+			'version' => trim($_POST['version']),
+		]);
+	}
 	else {
 		http_response_code(400);
 		exit('Do what?');
