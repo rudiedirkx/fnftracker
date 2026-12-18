@@ -303,7 +303,7 @@ class Fetcher {
 
 		[$links] = $this->getDeveloperLinks($container);
 		foreach ($links as $link) {
-			if (preg_replace('#^www\.#', '', parse_url($link['href'], PHP_URL_HOST)) == 'patreon.com') {
+			if (preg_replace('#^www\.#', '', parse_url($link['href'] ?? '', PHP_URL_HOST) ?? '') == 'patreon.com') {
 				return $this->getPatreonUsername($link['href']);
 			}
 		}
